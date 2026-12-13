@@ -33,8 +33,9 @@ QuickjsWidgetEngineBackend _backend(
     String id,
     String url,
     String method,
-    Map<String, String> headers,
-  )?
+    Map<String, String> headers, [
+    String? body,
+  ])?
   fetchHandler,
 }) {
   final backend = QuickjsWidgetEngineBackend(
@@ -373,7 +374,7 @@ void main() {
         _Recorder(),
         onResolveReady: (fn) => resolve = fn,
         secretsGetHandler: (id, key) async => resolve(id, 'secret:$key'),
-        fetchHandler: (id, url, method, headers) async =>
+        fetchHandler: (id, url, method, headers, [body]) async =>
             resolve(id, {'ok': true, 'url': url}),
       );
       await backend.init();

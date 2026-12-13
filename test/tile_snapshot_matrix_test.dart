@@ -241,7 +241,7 @@ Future<_RunningWidget> _runWidget(String widgetJs, String widgetId) async {
       onRender: renders.add,
       onSetTitle: (_) {},
       onStorageUpdate: (_) {},
-      fetchHandler: (id, url, method, headers) async {},
+      fetchHandler: (id, url, method, headers, [body]) async {},
       loadAssetHandler: (_, __) async => '',
       initialStorage: const {},
       execHandler: (_, __) async => '',

@@ -227,7 +227,7 @@ Future<_RunningWidget> _runWidget(String widgetJs, String widgetId) async {
       // The idle demo frame does not synthesize, but the host surface is valid.
       onAudioSynthesis: (_) {},
       onResolveReady: (fn) => resolve = fn,
-      fetchHandler: (id, url, method, headers) async {
+      fetchHandler: (id, url, method, headers, [body]) async {
         final payload = _fixtureFor(widgetId, url);
         if (payload != null) resolve(id, payload);
       },

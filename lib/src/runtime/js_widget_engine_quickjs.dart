@@ -53,7 +53,7 @@ class QuickjsWidgetEngineBackend
       appDir: config.appDir,
       isPermissionAllowed: config.isPermissionAllowed ?? _quickjsAllowAll,
       resolveCallback: (id, value) async {},
-      fetchHandler: (id, url, method, headers) async {},
+      fetchHandler: (id, url, method, headers, [body]) async {},
       secretsGetHandler: (id, key) async {},
       secretsSetHandler: (id, key, value) async {},
       loadAssetHandler: (id, path) async {},
@@ -382,11 +382,12 @@ class QuickjsWidgetEngineBackend
     String id,
     String url,
     String method,
-    Map<String, String> headers,
-  ) async {
+    Map<String, String> headers, [
+    String? body,
+  ]) async {
     final handler = _config.fetchHandler;
     if (handler != null) {
-      await handler(id, url, method, headers);
+      await handler(id, url, method, headers, body);
       return;
     }
     await defaultVmFetchHandler(
@@ -395,6 +396,7 @@ class QuickjsWidgetEngineBackend
       method,
       headers,
       _bridge.resolveCallback,
+      body: body,
     );
   }
 

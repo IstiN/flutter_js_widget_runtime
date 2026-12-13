@@ -135,8 +135,9 @@ class JsRuntimeConfig {
     String id,
     String url,
     String method,
-    Map<String, String> headers,
-  )?
+    Map<String, String> headers, [
+    String? body,
+  ])?
   fetchHandler;
 
   /// Handle `jsr.secrets.get(key)`.
@@ -281,8 +282,9 @@ class JsRuntimeConfig {
       String id,
       String url,
       String method,
-      Map<String, String> headers,
-    )?
+      Map<String, String> headers, [
+    String? body,
+  ])?
     fetchHandler,
     Future<void> Function(String id, String key)? secretsGetHandler,
     Future<void> Function(String id, String key, dynamic value)?

@@ -207,7 +207,7 @@ var jsr = {
     return new Promise(function(resolve,reject){
       var id=__nid();
       __cbs[id]=function(r){if(r&&r.__error)reject(new Error(r.__error));else resolve(r);};
-      __send('__jsr_fetch', JSON.stringify({id:id,url:url,method:(opts&&opts.method)||'GET',headers:(opts&&opts.headers)||{}}));
+      __send('__jsr_fetch', JSON.stringify({id:id,url:url,method:(opts&&opts.method)||'GET',headers:(opts&&opts.headers)||{},body:(opts&&opts.body)||null}));
     });
   },
 

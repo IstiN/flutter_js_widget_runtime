@@ -31,8 +31,8 @@ class WebWorkerJsWidgetEngineBackend implements JsWidgetEngineBackend {
       isPermissionAllowed: config.isPermissionAllowed ?? _allowAll,
       resolveCallback:
           config.resolveCallback ?? (id, value) => _resolveCallback(id, value),
-      fetchHandler: (id, url, method, headers) =>
-          _handleFetch(id, url, method, headers),
+      fetchHandler: (id, url, method, headers, [body]) =>
+          _handleFetch(id, url, method, headers, body),
       secretsGetHandler: (id, key) async {
         if (_config.secretsGetHandler != null) {
           await _config.secretsGetHandler!.call(id, key);
@@ -242,10 +242,11 @@ class WebWorkerJsWidgetEngineBackend implements JsWidgetEngineBackend {
     String id,
     String url,
     String method,
-    Map<String, String> headers,
-  ) async {
+    Map<String, String> headers, [
+    String? body,
+  ]) async {
     if (_config.fetchHandler != null) {
-      await _config.fetchHandler!.call(id, url, method, headers);
+      await _config.fetchHandler!.call(id, url, method, headers, body);
       return;
     }
     await defaultWebFetchHandler(
@@ -254,6 +255,7 @@ class WebWorkerJsWidgetEngineBackend implements JsWidgetEngineBackend {
       method,
       headers,
       _bridge.resolveCallback,
+      body,
     );
   }
 

@@ -112,7 +112,7 @@ try {
       onLog: (_) {},
       isDisposed: () => false,
       resolveCallback: (id, value) => resolved[id] = value,
-      fetchHandler: (_, __, ___, ____) async {},
+      fetchHandler: (_, __, ___, ____, [_____]) async {},
       secretsGetHandler: (_, __) async {},
       secretsSetHandler: (_, __, ___) async {},
       loadAssetHandler: (_, __) async {},

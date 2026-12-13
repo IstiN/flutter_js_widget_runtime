@@ -122,7 +122,7 @@ Future<WidgetLogicHarness> bootWidget(
       onStorageUpdate: onStorageUpdate ?? (_) {},
       initialStorage: initialStorage,
       onResolveReady: (r) => resolve = r,
-      fetchHandler: (id, url, method, headers) async {
+      fetchHandler: (id, url, method, headers, [body]) async {
         for (final entry in fetchResponses.entries) {
           if (url.contains(entry.key)) {
             resolve?.call(id, entry.value);

@@ -11,8 +11,9 @@ Future<void> defaultWebFetchHandler(
   String url,
   String method,
   Map<String, String> headers,
-  void Function(String id, dynamic value) resolve,
-) async {
+  void Function(String id, dynamic value) resolve, [
+  String? body,
+]) async {
   try {
     final headersMap = <String, String>{
       'Accept': 'application/json',
@@ -21,6 +22,7 @@ Future<void> defaultWebFetchHandler(
     final init = web.RequestInit(
       method: method,
       headers: headersMap.jsify() as JSObject,
+      body: body?.toJS,
     );
     final response = await web.window.fetch(url.toJS, init).toDart;
     final text = await response.text().toDart;
