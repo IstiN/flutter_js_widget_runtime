@@ -176,11 +176,23 @@ extension on JsonWidgetRenderer {
     return _sizeShield(SizedBox(width: w, height: h), m);
   }
 
-  Widget _scroll(Map<String, dynamic> m) => SingleChildScrollView(
-    padding: _edgeInsetsOrNull(m['padding']),
-    reverse: m['reverse'] as bool? ?? false,
-    child: _child(m) ?? Column(children: _children(m)),
-  );
+  /// `scroll` also accepts `scrollDirection: 'horizontal'` (or
+  /// `horizontal: true`): a single-line chip/filter row scrolls sideways
+  /// instead of wrapping into a multi-row wall on narrow panels.
+  Widget _scroll(Map<String, dynamic> m) {
+    final horizontal =
+        m['scrollDirection'] == 'horizontal' || m['horizontal'] == true;
+    return SingleChildScrollView(
+      scrollDirection: horizontal ? Axis.horizontal : Axis.vertical,
+      padding: _edgeInsetsOrNull(m['padding']),
+      reverse: m['reverse'] as bool? ?? false,
+      child:
+          _child(m) ??
+          (horizontal
+              ? Row(children: _children(m))
+              : Column(children: _children(m))),
+    );
+  }
 
   // ── Container & decoration ────────────────────────────────────────────────
 
@@ -458,7 +470,14 @@ extension on JsonWidgetRenderer {
     final items = m['children'] as List? ?? [];
     final shrink = jsBool(m['shrinkWrap'], true);
     final reverse = jsBool(m['reverse'], false);
+    // `scrollDirection: 'horizontal'` (or `horizontal: true`) — a chip row
+    // scrolls sideways on narrow panels instead of wrapping.
+    final direction =
+        m['scrollDirection'] == 'horizontal' || m['horizontal'] == true
+        ? Axis.horizontal
+        : Axis.vertical;
     return ListView.builder(
+      scrollDirection: direction,
       shrinkWrap: shrink,
       reverse: reverse,
       physics: _scrollPhysics(
