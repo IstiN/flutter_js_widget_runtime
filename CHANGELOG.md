@@ -1,3 +1,7 @@
+## 0.4.211
+
+- Automated patch bump.
+
 ## 0.4.210
 
 - Automated patch bump.
