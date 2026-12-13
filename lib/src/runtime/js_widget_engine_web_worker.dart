@@ -31,8 +31,8 @@ class WebWorkerJsWidgetEngineBackend implements JsWidgetEngineBackend {
       isPermissionAllowed: config.isPermissionAllowed ?? _allowAll,
       resolveCallback:
           config.resolveCallback ?? (id, value) => _resolveCallback(id, value),
-      fetchHandler: (id, url, method, headers) =>
-          _handleFetch(id, url, method, headers),
+      fetchHandler: (id, url, method, headers, [body]) =>
+          _handleFetch(id, url, method, headers, body),
       secretsGetHandler: (id, key) async {
         if (_config.secretsGetHandler != null) {
           await _config.secretsGetHandler!.call(id, key);

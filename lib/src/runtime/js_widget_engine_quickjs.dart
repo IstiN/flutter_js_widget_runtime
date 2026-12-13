@@ -53,7 +53,7 @@ class QuickjsWidgetEngineBackend
       appDir: config.appDir,
       isPermissionAllowed: config.isPermissionAllowed ?? _quickjsAllowAll,
       resolveCallback: (id, value) async {},
-      fetchHandler: (id, url, method, headers) async {},
+      fetchHandler: (id, url, method, headers, [body]) async {},
       secretsGetHandler: (id, key) async {},
       secretsSetHandler: (id, key, value) async {},
       loadAssetHandler: (id, path) async {},
