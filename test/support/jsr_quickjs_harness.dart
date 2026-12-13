@@ -67,7 +67,7 @@ JsWidgetBridge buildBinaryTestBridge({
     onLog: (_) {},
     isDisposed: () => false,
     resolveCallback: (_, __) {},
-    fetchHandler: (_, __, ___, ____) async {},
+    fetchHandler: (_, __, ___, ____, [_____]) async {},
     secretsGetHandler: (_, __) async {},
     secretsSetHandler: (_, __, ___) async {},
     loadAssetHandler: (_, __) async {},

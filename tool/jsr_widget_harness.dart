@@ -93,7 +93,7 @@ Future<_Session> _boot(JsrToolSpec spec) async {
       },
       fetchHandler: spec.fixtures.isEmpty
           ? null
-          : (id, url, method, headers) async {
+          : (id, url, method, headers, [body]) async {
               for (final entry in spec.fixtures.entries) {
                 if (url.contains(entry.key)) {
                   resolve?.call(id, entry.value);

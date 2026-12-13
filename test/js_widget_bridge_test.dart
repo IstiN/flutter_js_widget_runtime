@@ -27,7 +27,7 @@ JsWidgetBridge _makeBridge({
   isDisposed: () => false,
   isPermissionAllowed: allowPermissions ? (_) => true : (_) => false,
   resolveCallback: (id, value) => resolved[id] = value,
-  fetchHandler: (_, __, ___, ____) async {},
+  fetchHandler: (_, __, ___, ____, [_____]) async {},
   secretsGetHandler: (_, __) async {},
   secretsSetHandler: (_, __, ___) async {},
   loadAssetHandler: (_, __) async {},
@@ -63,7 +63,7 @@ void main() {
         onLog: logs.add,
         isDisposed: () => false,
         resolveCallback: (id, value) => resolved[id] = value,
-        fetchHandler: (id, url, method, headers) async {
+        fetchHandler: (id, url, method, headers, [body]) async {
           resolved[id] = {'url': url, 'method': method};
         },
         secretsGetHandler: (id, key) async => resolved[id] = 'secret:$key',
@@ -264,7 +264,7 @@ void main() {
         onLog: (_) {},
         isDisposed: () => disposed,
         resolveCallback: (_, __) {},
-        fetchHandler: (_, __, ___, ____) async {},
+        fetchHandler: (_, __, ___, ____, [_____]) async {},
         secretsGetHandler: (_, __) async {},
         secretsSetHandler: (_, __, ___) async {},
         loadAssetHandler: (_, __) async {},

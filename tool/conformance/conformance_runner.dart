@@ -214,7 +214,7 @@ Future<ConformanceRunOutcome> runConformanceFixture(
       secrets[key] = '$value';
       resolveNow(id, true);
     },
-    fetchHandler: (id, url, method, headers) async {
+    fetchHandler: (id, url, method, headers, [body]) async {
       // flutter_test installs a global HttpClient override that answers
       // every request with a 400/empty body; the conformance runner must
       // reach the fixture's mock server, so the client is constructed

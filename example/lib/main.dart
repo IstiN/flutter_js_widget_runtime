@@ -156,7 +156,7 @@ JsRuntimeConfig buildDemoConfig([String? widgetId]) {
             assetLoader: WidgetBundleThreeAssets.forWidget(threeId).load,
           )
         : null,
-    fetchHandler: (id, url, method, headers) async {
+    fetchHandler: (id, url, method, headers, [body]) async {
       // Demo fetch: only allow GET to a few public APIs used by weather/stocks.
       if (method != 'GET') {
         throw UnsupportedError('Only GET is allowed in demo');
