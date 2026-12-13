@@ -295,9 +295,9 @@ class FlutterJsWidgetEngineBackend implements JsWidgetEngineBackend {
         _config.resolveCallback ??
         (id, value) => _resolveCallback(rt, id, value);
     _config.onResolveReady?.call(_bridge.resolveCallback);
-    _bridge.fetchHandler = (id, url, method, headers) async {
+    _bridge.fetchHandler = (id, url, method, headers, [body]) async {
       if (_config.fetchHandler != null) {
-        await _config.fetchHandler!.call(id, url, method, headers);
+        await _config.fetchHandler!.call(id, url, method, headers, body);
         return;
       }
       await defaultVmFetchHandler(
@@ -306,6 +306,7 @@ class FlutterJsWidgetEngineBackend implements JsWidgetEngineBackend {
         method,
         headers,
         _bridge.resolveCallback,
+        body: body,
       );
     };
     _bridge.secretsGetHandler = (id, key) async {

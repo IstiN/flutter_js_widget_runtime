@@ -521,10 +521,11 @@ class QuickjsIsolateWidgetEngineBackend
     String id,
     String url,
     String method,
-    Map<String, String> headers,
-  ) async {
+    Map<String, String> headers, [
+    String? body,
+  ]) async {
     if (_config.fetchHandler != null) {
-      await _config.fetchHandler!(id, url, method, headers);
+      await _config.fetchHandler!(id, url, method, headers, body);
       return;
     }
     await defaultVmFetchHandler(
@@ -533,6 +534,7 @@ class QuickjsIsolateWidgetEngineBackend
       method,
       headers,
       _bridge.resolveCallback,
+      body: body,
     );
   }
 

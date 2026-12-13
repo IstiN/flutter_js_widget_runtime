@@ -242,10 +242,11 @@ class WebWorkerJsWidgetEngineBackend implements JsWidgetEngineBackend {
     String id,
     String url,
     String method,
-    Map<String, String> headers,
-  ) async {
+    Map<String, String> headers, [
+    String? body,
+  ]) async {
     if (_config.fetchHandler != null) {
-      await _config.fetchHandler!.call(id, url, method, headers);
+      await _config.fetchHandler!.call(id, url, method, headers, body);
       return;
     }
     await defaultWebFetchHandler(
@@ -254,6 +255,7 @@ class WebWorkerJsWidgetEngineBackend implements JsWidgetEngineBackend {
       method,
       headers,
       _bridge.resolveCallback,
+      body,
     );
   }
 

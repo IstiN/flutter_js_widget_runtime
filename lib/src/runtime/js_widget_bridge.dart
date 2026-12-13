@@ -24,8 +24,9 @@ typedef JsFetchHandler =
       String id,
       String url,
       String method,
-      Map<String, String> headers,
-    );
+      Map<String, String> headers, [
+      String? body,
+    ]);
 
 /// Callback for `jsr.secrets.get(key)`.
 typedef JsSecretsReadHandler = Future<void> Function(String id, String key);
@@ -417,7 +418,10 @@ class JsWidgetBridge {
     final url = req['url'] as String;
     final method = (req['method'] as String? ?? 'GET').toUpperCase();
     final headers = (req['headers'] as Map?)?.cast<String, String>() ?? {};
-    await fetchHandler(id, url, method, headers);
+    // Optional request body (POST/PATCH/PUT) — forwarded end-to-end so
+    // product APIs (rename, top-up) work, not only read-only fetches.
+    final body = req['body'] as String?;
+    await fetchHandler(id, url, method, headers, body);
   }
 
   /// Routes `jsr.hostCall(name, args)` to the host's [onHostCall]. The

@@ -11,6 +11,7 @@ Future<void> defaultVmFetchHandler(
   String method,
   Map<String, String> headers,
   void Function(String id, dynamic value) resolve, {
+  String? body,
   HttpClient? client,
 }) async {
   final httpClient = client ?? HttpClient();
@@ -19,9 +20,11 @@ Future<void> defaultVmFetchHandler(
     dartReq.headers.set('User-Agent', 'js-widget-runtime/1.0');
     dartReq.headers.set('Accept', 'application/json');
     headers.forEach((k, v) => dartReq.headers.set(k, v));
+    // POST/PATCH/PUT bodies ride the same lane as the verb and headers.
+    if (body != null) dartReq.write(body);
     final res = await dartReq.close().timeout(const Duration(seconds: 15));
-    final body = await res.transform(const Utf8Decoder()).join();
-    final result = jsonDecode(body);
+    final responseBody = await res.transform(const Utf8Decoder()).join();
+    final result = jsonDecode(responseBody);
     resolve(id, result);
   } catch (e) {
     resolve(id, {'__error': e.toString()});
