@@ -1,3 +1,7 @@
+## 0.4.215
+
+- Automated patch bump.
+
 ## 0.4.214
 
 - Fix `scene3d` software mesh occlusion with a per-pixel depth buffer. Large
