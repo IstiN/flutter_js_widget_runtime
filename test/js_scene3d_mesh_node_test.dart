@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:js_widget_runtime/js_widget_runtime.dart';
@@ -33,7 +35,32 @@ Map<String, dynamic> _cubeNode({Map<String, dynamic>? extra}) => {
   ...?extra,
 };
 
+Future<Color> _paintedPixel(
+  Scene3dConfig config,
+  Size size,
+  Offset point,
+) async {
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder);
+  Scene3dMeshPainter(config).paint(canvas, size);
+  final image = await recorder.endRecording().toImage(
+    size.width.toInt(),
+    size.height.toInt(),
+  );
+  final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+  final offset =
+      ((point.dy.floor() * size.width.toInt()) + point.dx.floor()) * 4;
+  return Color.fromARGB(
+    bytes!.getUint8(offset + 3),
+    bytes.getUint8(offset),
+    bytes.getUint8(offset + 1),
+    bytes.getUint8(offset + 2),
+  );
+}
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('Scene3dProjector', () {
     const size = Size(300, 300);
 
@@ -83,6 +110,63 @@ void main() {
       );
       expect(find.byType(JsScene3dMeshNode), findsOneWidget);
       expect(find.byType(CustomPaint), findsWidgets);
+    });
+
+    testWidgets('resolves overlapping triangles by pixel depth, not centroid', (
+      tester,
+    ) async {
+      const size = Size(200, 200);
+      final config = parseScene3dConfig({
+        'type': 'scene3d',
+        'width': 200,
+        'height': 200,
+        'background': '#000000',
+        'camera': {
+          'position': [0, 0, 3.2],
+          'target': [0, 0, 0],
+          'fov': 60,
+        },
+        'meshes': [
+          {
+            // This slanted red triangle has the farther centroid, but its
+            // lower edge is closer to the camera than the blue triangle.
+            'vertices': [
+              [-1.5, -1, 1],
+              [1.5, -1, 1],
+              [0, 2, -3],
+            ],
+            'faces': [
+              [0, 1, 2],
+            ],
+            'color': '#ff0000',
+          },
+          {
+            'vertices': [
+              [-0.8, -1.2, 0],
+              [0.8, -1.2, 0],
+              [0, 0.4, 0],
+            ],
+            'faces': [
+              [0, 1, 2],
+            ],
+            'color': '#0000ff',
+          },
+        ],
+      });
+      final projector = Scene3dProjector(
+        camera: config.camera,
+        rotation: config.rotation,
+      );
+      final sample = projector.project(0, -2 / 3, 0, size)!.$1;
+      final color = await tester.runAsync(
+        () => _paintedPixel(config, size, sample),
+      );
+
+      expect(
+        (color!.r * 255).round(),
+        greaterThan((color.b * 255).round()),
+        reason: 'the near part of the slanted red face must occlude blue',
+      );
     });
 
     testWidgets('host scenes without meshes still render a placeholder', (

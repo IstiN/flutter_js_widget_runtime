@@ -1,3 +1,9 @@
+## 0.4.214
+
+- Fix `scene3d` software mesh occlusion with a per-pixel depth buffer. Large
+  intersecting wall, roof, ground and furniture triangles no longer overwrite
+  nearer geometry merely because their centroid is farther away.
+
 ## 0.4.213
 
 - Automated patch bump.

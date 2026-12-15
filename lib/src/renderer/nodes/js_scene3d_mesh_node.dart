@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
@@ -297,8 +298,8 @@ class Scene3dProjector {
 }
 
 /// Renders a `scene3d` node with a `meshes` prop using a tiny software
-/// pipeline on [CustomPaint]: perspective-projected triangles, painter's
-/// z-sort, flat Lambert shading. Pure Dart — no native dependencies.
+/// pipeline on [CustomPaint]: perspective-projected triangles, per-pixel
+/// depth testing and flat Lambert shading. Pure Dart — no native dependencies.
 ///
 /// JSON shape:
 ///
@@ -407,6 +408,7 @@ class Scene3dMeshPainter extends CustomPainter {
         projected.add(
           _ProjectedFace(
             points: [pa.$1, pb.$1, pc.$1],
+            inverseDepths: [1 / pa.$2, 1 / pb.$2, 1 / pc.$2],
             depth: (pa.$2 + pb.$2 + pc.$2) / 3,
             color: Color.lerp(Colors.black, mesh.color, intensity)!,
           ),
@@ -414,17 +416,103 @@ class Scene3dMeshPainter extends CustomPainter {
       }
     }
 
-    // Far to near.
+    // Far-to-near reduces overdraw; correctness comes from the per-pixel
+    // depth buffer below, not from centroid ordering.
     projected.sort((a, b) => b.depth.compareTo(a.depth));
 
-    final paint = Paint()..style = PaintingStyle.fill;
-    for (final f in projected) {
-      final path = Path()
-        ..moveTo(f.points[0].dx, f.points[0].dy)
-        ..lineTo(f.points[1].dx, f.points[1].dy)
-        ..lineTo(f.points[2].dx, f.points[2].dy)
-        ..close();
-      canvas.drawPath(path, paint..color = f.color);
+    final width = size.width.ceil();
+    final height = size.height.ceil();
+    if (width <= 0 || height <= 0) return;
+    final depthBuffer = Float64List(width * height);
+    final paint = Paint()
+      ..style = PaintingStyle.fill
+      ..isAntiAlias = false;
+    for (final face in projected) {
+      _rasterizeFace(canvas, size, depthBuffer, face, paint);
+    }
+  }
+
+  static void _rasterizeFace(
+    Canvas canvas,
+    Size size,
+    Float64List depthBuffer,
+    _ProjectedFace face,
+    Paint paint,
+  ) {
+    final a = face.points[0];
+    final b = face.points[1];
+    final c = face.points[2];
+    if (!a.dx.isFinite ||
+        !a.dy.isFinite ||
+        !b.dx.isFinite ||
+        !b.dy.isFinite ||
+        !c.dx.isFinite ||
+        !c.dy.isFinite) {
+      return;
+    }
+
+    final area = (b.dy - c.dy) * (a.dx - c.dx) + (c.dx - b.dx) * (a.dy - c.dy);
+    if (area.abs() < 1e-8) return;
+
+    final width = size.width.ceil();
+    final height = size.height.ceil();
+    final minX = math.max(0, math.min(a.dx, math.min(b.dx, c.dx)).floor());
+    final maxX = math.min(
+      width - 1,
+      math.max(a.dx, math.max(b.dx, c.dx)).ceil(),
+    );
+    final minY = math.max(0, math.min(a.dy, math.min(b.dy, c.dy)).floor());
+    final maxY = math.min(
+      height - 1,
+      math.max(a.dy, math.max(b.dy, c.dy)).ceil(),
+    );
+    if (minX > maxX || minY > maxY) return;
+
+    paint.color = face.color;
+    for (var y = minY; y <= maxY; y++) {
+      final py = y + 0.5;
+      var runStart = -1;
+      for (var x = minX; x <= maxX; x++) {
+        final px = x + 0.5;
+        final wa =
+            ((b.dy - c.dy) * (px - c.dx) + (c.dx - b.dx) * (py - c.dy)) / area;
+        final wb =
+            ((c.dy - a.dy) * (px - c.dx) + (a.dx - c.dx) * (py - c.dy)) / area;
+        final wc = 1 - wa - wb;
+        var visible = false;
+        if (wa >= -1e-7 && wb >= -1e-7 && wc >= -1e-7) {
+          final depth =
+              wa * face.inverseDepths[0] +
+              wb * face.inverseDepths[1] +
+              wc * face.inverseDepths[2];
+          final index = y * width + x;
+          if (depth > depthBuffer[index] + 1e-9) {
+            depthBuffer[index] = depth;
+            visible = true;
+          }
+        }
+
+        if (visible) {
+          if (runStart < 0) runStart = x;
+        } else if (runStart >= 0) {
+          canvas.drawRect(
+            Rect.fromLTRB(
+              runStart.toDouble(),
+              y.toDouble(),
+              x.toDouble(),
+              y + 1.0,
+            ),
+            paint,
+          );
+          runStart = -1;
+        }
+      }
+      if (runStart >= 0) {
+        canvas.drawRect(
+          Rect.fromLTRB(runStart.toDouble(), y.toDouble(), maxX + 1.0, y + 1.0),
+          paint,
+        );
+      }
     }
   }
 
@@ -436,11 +524,13 @@ class Scene3dMeshPainter extends CustomPainter {
 class _ProjectedFace {
   const _ProjectedFace({
     required this.points,
+    required this.inverseDepths,
     required this.depth,
     required this.color,
   });
 
   final List<Offset> points;
+  final List<double> inverseDepths;
   final double depth;
   final Color color;
 }
